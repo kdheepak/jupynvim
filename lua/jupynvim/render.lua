@@ -22,6 +22,10 @@ local log = require("jupynvim.log")
 
 local M = {}
 
+local function configured_image_renderer()
+  return (require("jupynvim").config.image_renderer) or "chafa"
+end
+
 -- Highlight groups (defined in init)
 local HL_BORDER  = "JupynvimBorder"
 local HL_HEADER  = "JupynvimCellHeader"
@@ -302,7 +306,7 @@ local function build_output_virt_lines(cell, width, nb)
             for _, line in ipairs(ascii) do
               table.insert(rows, with_sides(line, "Normal", width))
             end
-          elseif image.supported() then
+          elseif image.supported(configured_image_renderer()) then
             for _ = 1, 14 do
               table.insert(rows, with_sides(string.rep(" ", math.max(width - 4, 0)), HL_OUTPUT, width))
             end
@@ -462,7 +466,7 @@ local function render_cell(nb, cell, range, width, win)
       nb.image_ids = nb.image_ids or {}
       for _, img in ipairs(imgs) do
         local key = cell.id .. "_md_" .. img.idx
-        local renderer = (require("jupynvim").config.image_renderer) or "chafa"
+        local renderer = configured_image_renderer()
         if not nb.image_ids[key] then
           image.ensure_transmitted(key, img.b64, function(id)
             if id then
@@ -476,7 +480,7 @@ local function render_cell(nb, cell, range, width, win)
   end
 
   -- Schedule image placements for image outputs
-  if cell.cell_type == "code" and image.supported() then
+  if cell.cell_type == "code" and image.supported(configured_image_renderer()) then
     M.place_images(nb, cell, range, win)
   end
 end
@@ -503,7 +507,7 @@ function M.place_images(nb, cell, range, win)
     nb.image_ids[cell.id] = nil
     return
   end
-  local renderer = (require("jupynvim").config.image_renderer) or "chafa"
+  local renderer = configured_image_renderer()
   -- Track if cache was already populated for this cell with this renderer
   local was_cached = (image._placements and image._placements[cell.id]
     and image._placements[cell.id].renderer == renderer)

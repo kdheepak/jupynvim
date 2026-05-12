@@ -683,12 +683,18 @@ function M.clear_all()
   tty_write("\x1b_Ga=d,d=A,q=2\x1b\\")
 end
 
-function M.supported()
+function M.supported(renderer)
+  if renderer == "chafa" then
+    return vim.fn.executable("chafa") == 1
+  end
+
   -- Require a TTY (interactive nvim) and Kitty-compat terminal.
   if not vim.env.TERM then return false end
-  local term = (vim.env.TERM_PROGRAM or "") .. " " .. (vim.env.TERM or "")
-  if term:lower():find("ghostty") or term:lower():find("kitty") then return true end
+  local term = ((vim.env.TERM_PROGRAM or "") .. " " .. (vim.env.TERM or "")):lower()
+  if term:find("ghostty") or term:find("kitty") then return true end
+  if renderer == "kitty" and term:find("wezterm") then return true end
   if vim.env.KITTY_WINDOW_ID or vim.env.GHOSTTY_RESOURCES_DIR then return true end
+  if renderer == "kitty" and vim.env.WEZTERM_PANE then return true end
   return false
 end
 
